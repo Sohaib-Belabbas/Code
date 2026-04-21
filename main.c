@@ -51,7 +51,7 @@ void freeMemory (void *ptr);                                //ptr: A pointer to 
 int main() {
     //Local variables:
     int nSamples = 1000;      
-    int clipCount = 0;                              
+    int clipCount = -1;                              
     int coloumns = 8;
 
     double interval = 0.2e-3;                               //0.2 ms interval = 5000 samples per second.
@@ -60,11 +60,12 @@ int main() {
     double sumPhaseA= 0.0, sumSquarePhaseA = 0.0, sumPhaseB= 0.0, sumSquarePhaseB = 0.0, sumPhaseC= 0.0, sumSquarePhaseC = 0.0;
     
     double *toClip[nPhases * peakPerPhase] = {0}; //size needs to be compile time constant for a variable length array (VLA).
+    double toClipTimestamp[nPhases * peakPerPhase] = {-1};
     int toClipSign[nPhases * peakPerPhase] = {0};
 
     char fileName[] = "power_quality_log.csv";
     
-    
+    //---------------------------------------------------------
     //Data memory allocation:
     FILE* file = fopen(fileName, "r");                      //Read the CSV file to extract data.
 
@@ -156,42 +157,37 @@ int main() {
                 }
 
                 //Counting voltages over the limit 324.9V:
-                /*
-                if (abs(currentSample -> voltagePhaseA) >= peakVoltage){
-                    toClip[clipCount] = &(currentSample -> voltagePhaseA);
 
+                if (abs(currentSample -> voltagePhaseA) >= peakVoltage){
+                    clipCount++;
+
+                    toClip[clipCount] = &(currentSample -> voltagePhaseA);
+                    toClipTimestamp[clipCount] = (currentSample -> timestamp);
                     toClipSign[clipCount] = (currentSample -> voltagePhaseA)/abs(currentSample -> voltagePhaseA); //Get the sign from the Voltage.
 
-                    clipCount++;
-                    
-                    
                 }
 
                  if (abs(currentSample -> voltagePhaseB) >= peakVoltage){
-                    toClip[clipCount] = &(currentSample -> voltagePhaseB);
+                    clipCount++;
 
+                    toClip[clipCount] = &(currentSample -> voltagePhaseB);
+                    toClipTimestamp[clipCount] = (currentSample -> timestamp);
                     toClipSign[clipCount] = (currentSample -> voltagePhaseB)/abs(currentSample -> voltagePhaseB);
 
-                    clipCount++;
-                    
                 }
 
                  if (abs(currentSample -> voltagePhaseC) >= peakVoltage){
-                    toClip[clipCount] = &(currentSample -> voltagePhaseC);
-
-                    toClipSign[clipCount] = (currentSample -> voltagePhaseC)/abs(currentSample -> voltagePhaseC);
-
                     clipCount++;
 
-                }
-                */
+                    toClip[clipCount] = &(currentSample -> voltagePhaseC);
+                    toClipTimestamp[clipCount] = (currentSample -> timestamp);
+                    toClipSign[clipCount] = (currentSample -> voltagePhaseC)/abs(currentSample -> voltagePhaseC);
 
+                }
 
                 i++;
-
-
             }//END OF LOOP
-
+            //---------------------------------------------------------
             //Calculating the metrics:
             Phases RMS = {0};
             Phases DC_offset = {0};
@@ -215,21 +211,33 @@ int main() {
             peakToPeak.phaseB = max.phaseB - min.phaseB;                                                                // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             peakToPeak.phaseC = max.phaseC - min.phaseC;                                                        // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-            printf("The max and min are: %.3lf %.3lf\n", max.phaseA, min.phaseA);
+            //---------------------------------------------------------
             //Console messages:
+            
             printf("The RMS voltages for phases A, B, and C are %lf, %lf, and %lf respectively.\n",RMS.phaseA, RMS.phaseB, RMS.phaseC);
             printf("The DC offsets for phases A, B, and C are %lf, %lf, and %lf respectively.\n",DC_offset.phaseA, DC_offset.phaseB, DC_offset.phaseC);
             printf("The amplitude for phases A, B, and C are %lf, %lf, and %lf respectively.\n",amplitude.phaseA, amplitude.phaseB, amplitude.phaseC);
+            printf("The max and min are: %.3lf %.3lf\n", max.phaseA, min.phaseA);
             printf("The peak-to-peak voltages for phases A, B, and C are %lf, %lf, and %lf respectively.\n",peakToPeak.phaseA, peakToPeak.phaseB, peakToPeak.phaseC);
             printf("There was %d samples over the peak limit.\n", clipCount);
             
+            //---------------------------------------------------------
             //Clipping the samples:
-            for (int j = 0; j < clipCount; j++) {
-                *(toClip[j]) = voltageLimit * toClipSign[j];
+            if (clipCount >= 0) {
+                printf("Clipping samples at the timestamps: ");
 
+                for (int j = 0; j < clipCount; j++) {
+                    *(toClip[j]) = voltageLimit * toClipSign[j];
+                    
+                    if (j > 0 && j < clipCount - 1) {printf(", ");
+                    } else if (j == clipCount - 1) {printf(", and ");}
+
+                    printf("%lf", toClipTimestamp[j]);
+
+                }
+                printf(".\n");
             }
-
-
+            //---------------------------------------------------------
             //Checking the values for the compliant range (207<RMS<253):
             freeMemory(samplePtr);
         }else{
