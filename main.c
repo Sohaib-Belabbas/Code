@@ -215,6 +215,7 @@ int main() {
             peakToPeak.phaseB = max.phaseB - min.phaseB;                                                                // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
             peakToPeak.phaseC = max.phaseC - min.phaseC;                                                        // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+            printf("The max and min are: %.3lf %.3lf\n", max.phaseA, min.phaseA);
             //Console messages:
             printf("The RMS voltages for phases A, B, and C are %lf, %lf, and %lf respectively.\n",RMS.phaseA, RMS.phaseB, RMS.phaseC);
             printf("The DC offsets for phases A, B, and C are %lf, %lf, and %lf respectively.\n",DC_offset.phaseA, DC_offset.phaseB, DC_offset.phaseC);
@@ -257,12 +258,11 @@ WaveformSample *allocateMemory (int nSamples){
     } else {return NULL;} //ERROR
 }
 
-//Free the memory allocated with a pointer:
+//Free the memory allocated with an adresse:
 void freeMemory (void *ptr) {
     free(ptr);
     
 }
-
 
 //The following commits are prior to the earliest real git commit
 
