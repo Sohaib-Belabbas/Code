@@ -61,7 +61,6 @@ int main() {
     
     double *toClip[nPhases * peakPerPhase] = {0}; //size needs to be compile time constant for a variable length array (VLA).
     double toClipTimestamp[nPhases * peakPerPhase] = {-1};
-    int toClipSign[nPhases * peakPerPhase] = {0};
 
     char fileName[] = "power_quality_log.csv";
     
@@ -163,8 +162,7 @@ int main() {
 
                     toClip[clipCount] = &(currentSample -> voltagePhaseA);
                     toClipTimestamp[clipCount] = (currentSample -> timestamp);
-                    toClipSign[clipCount] = (currentSample -> voltagePhaseA)/abs(currentSample -> voltagePhaseA); //Get the sign from the Voltage.
-
+                    
                 }
 
                  if (abs(currentSample -> voltagePhaseB) >= peakVoltage){
@@ -172,8 +170,7 @@ int main() {
 
                     toClip[clipCount] = &(currentSample -> voltagePhaseB);
                     toClipTimestamp[clipCount] = (currentSample -> timestamp);
-                    toClipSign[clipCount] = (currentSample -> voltagePhaseB)/abs(currentSample -> voltagePhaseB);
-
+                    
                 }
 
                  if (abs(currentSample -> voltagePhaseC) >= peakVoltage){
@@ -181,8 +178,7 @@ int main() {
 
                     toClip[clipCount] = &(currentSample -> voltagePhaseC);
                     toClipTimestamp[clipCount] = (currentSample -> timestamp);
-                    toClipSign[clipCount] = (currentSample -> voltagePhaseC)/abs(currentSample -> voltagePhaseC);
-
+                    
                 }
 
                 i++;
@@ -213,12 +209,11 @@ int main() {
 
             //---------------------------------------------------------
             //Console messages:
-            
-            printf("The RMS voltages for phases A, B, and C are %lf, %lf, and %lf respectively.\n",RMS.phaseA, RMS.phaseB, RMS.phaseC);
-            printf("The DC offsets for phases A, B, and C are %lf, %lf, and %lf respectively.\n",DC_offset.phaseA, DC_offset.phaseB, DC_offset.phaseC);
-            printf("The amplitude for phases A, B, and C are %lf, %lf, and %lf respectively.\n",amplitude.phaseA, amplitude.phaseB, amplitude.phaseC);
+            printf("The RMS voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",RMS.phaseA, RMS.phaseB, RMS.phaseC);
+            printf("The DC offsets for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",DC_offset.phaseA, DC_offset.phaseB, DC_offset.phaseC);
+            printf("The amplitude for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",amplitude.phaseA, amplitude.phaseB, amplitude.phaseC);
             printf("The max and min are: %.3lf %.3lf\n", max.phaseA, min.phaseA);
-            printf("The peak-to-peak voltages for phases A, B, and C are %lf, %lf, and %lf respectively.\n",peakToPeak.phaseA, peakToPeak.phaseB, peakToPeak.phaseC);
+            printf("The peak-to-peak voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",peakToPeak.phaseA, peakToPeak.phaseB, peakToPeak.phaseC);
             printf("There was %d samples over the peak limit.\n", clipCount);
             
             //---------------------------------------------------------
@@ -227,12 +222,20 @@ int main() {
                 printf("Clipping samples at the timestamps: ");
 
                 for (int j = 0; j < clipCount; j++) {
-                    *(toClip[j]) = voltageLimit * toClipSign[j];
+                    double toClipValue = *(toClip[j]);
+
+                    if (toClipValue > 0) {
+                        *(toClip[j]) = voltageLimit; //Cannot use toClipValue,
+                                                                        //as it only holds the value 
+                    } else if (toClipValue < 0) {                           //but not the address to make changes.
+                        *(toClip[j]) = -voltageLimit;     
+
+                    }
                     
                     if (j > 0 && j < clipCount - 1) {printf(", ");
                     } else if (j == clipCount - 1) {printf(", and ");}
 
-                    printf("%lf", toClipTimestamp[j]);
+                    printf("%.3lf", toClipTimestamp[j]);
 
                 }
                 printf(".\n");
