@@ -84,7 +84,7 @@ int main() {
 
 
                 //Setting the coloumns to their correct values:
-                char *token = strtok(line,",\n");               //Read the number and stop before reaching a comma or a new line.
+                char *token = strtok(line,",\n");               //Read from the start and stop before reaching a comma or a new line.
                 currentSample -> timestamp = atof(token);       //Convert from string to double.
 
 
@@ -122,7 +122,7 @@ int main() {
 
 
                 //Finding the maximum and minimum values of each phase:
-                if (i=0) {
+                if (i==0) {
                     max.phaseA = (currentSample -> voltagePhaseA);
                     max.phaseB = (currentSample -> voltagePhaseB);
                     max.phaseC = (currentSample -> voltagePhaseC);
@@ -258,7 +258,7 @@ WaveformSample *allocateMemory (int nSamples){
     } else {return NULL;} //ERROR
 }
 
-//Free the memory allocated with an adresse:
+//Free the memory allocated with an address:
 void freeMemory (void *ptr) {
     free(ptr);
     
