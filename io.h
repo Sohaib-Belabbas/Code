@@ -1,0 +1,19 @@
+#ifndef io
+#define io
+
+typedef struct {
+double timestamp; //Time of the measurement up to 0.2 seconds.
+double voltagePhaseA; //First phase voltage (Volts).
+double voltagePhaseB; //Second phase voltage shifted 120 degrees after phase A (Volts).
+double voltagePhaseC; //Third phase voltage shifted 120 degrees before phase A (Volts).
+double lineCurrent; //line current magnitude (Ampers).
+double frequency; //Frequency of the AC power supply (Hertz).
+double powerFactor; //Ratio of real power to apparent power.
+double thd; //Total Harmonic Distortion percentage (%).
+
+} WaveformSample;
+
+WaveformSample *readFile(char fileName[], int *nSamples);
+int writeOutput();
+
+#endif 
