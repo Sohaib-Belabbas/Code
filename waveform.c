@@ -8,16 +8,18 @@
 
 
 void calculateMetrics(WaveformSample *samplePtr, int nSamples,
-                    Phases *sum, Phases *sumSquare,
-                    Phases *max, Phases *min,
-                    Phases *RMS, Phases *DC_offset,
-                    Phases *amplitude, Phases *peakToPeak,
-                    int *clipCount, double *clipTimestamp) {
+                        Phases *sum, Phases *sumSquare,
+                        Phases *max, Phases *min,
+                        Phases *RMS, Phases *DC_offset,
+                        Phases *amplitude, Phases *peakToPeak,
+                        int *clipCount, double *clipTimestamp,
+                        Tolerance *compliance) {
 
     double interval = 0.2e-3;                               //0.2 ms interval = 5000 samples per second.
     double maxVoltage = 324.999;
 
-       
+//-------------------------------------------------------------------------------------------------
+//Looping through the 1000 samples
     for (int i = 0; i < nSamples; i++) {
         WaveformSample *currentSample = (samplePtr + i);
 
@@ -77,50 +79,39 @@ void calculateMetrics(WaveformSample *samplePtr, int nSamples,
             clipTimestamp[*clipCount] = (currentSample -> timestamp);
             
         }
-        
-    //---------------------------------------------------------
-            //Calculating the metrics:
 
-            (RMS -> phaseA) = sqrt((sumSquare -> phaseA) / nSamples); //Square root of the mean of the square of v(t)
-            (RMS -> phaseB) = sqrt((sumSquare -> phaseB) / nSamples);
-            (RMS -> phaseC) = sqrt((sumSquare -> phaseC) / nSamples);
+    }
 
-            (DC_offset -> phaseA) = (sum -> phaseA) / nSamples;
-            (DC_offset -> phaseB) = (sum -> phaseB) / nSamples;
-            (DC_offset -> phaseC) = (sum -> phaseC) / nSamples;
+//-------------------------------------------------------------------------------------------------
+    //Calculating the metrics:
 
-            (amplitude -> phaseA) = (RMS -> phaseA) * sqrt(2);
-            (amplitude -> phaseB) = (RMS -> phaseB) * sqrt(2);
-            (amplitude -> phaseC) = (RMS -> phaseC) * sqrt(2);
+    (RMS -> phaseA) = sqrt((sumSquare -> phaseA) / nSamples); //Square root of the mean of the square of v(t)
+    (RMS -> phaseB) = sqrt((sumSquare -> phaseB) / nSamples);
+    (RMS -> phaseC) = sqrt((sumSquare -> phaseC) / nSamples);
 
-            (peakToPeak -> phaseA) = (max -> phaseA) - (min -> phaseA);                                                                       // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            (peakToPeak -> phaseB) = (max -> phaseB) - (min -> phaseB);                                                                // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-            (peakToPeak -> phaseC) = (max -> phaseC) - (min -> phaseC);                                                        // PROBLEM !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    (DC_offset -> phaseA) = (sum -> phaseA) / nSamples;
+    (DC_offset -> phaseB) = (sum -> phaseB) / nSamples;
+    (DC_offset -> phaseC) = (sum -> phaseC) / nSamples;
 
-            //---------------------------------------------------------
-            //Console messages:
-            printf("The RMS voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(RMS -> phaseA), (RMS -> phaseB), (RMS -> phaseC));
-            printf("The DC offsets for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(DC_offset -> phaseA), (DC_offset -> phaseB), (DC_offset -> phaseC));
-            printf("The amplitude for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(amplitude -> phaseA), (amplitude -> phaseB), (amplitude -> phaseC));
-            printf("The peak-to-peak voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(peakToPeak -> phaseA), (peakToPeak -> phaseB), (peakToPeak -> phaseC));
-            printf("There was %d clipped samples.\n", *clipCount+1);
-            
-            //---------------------------------------------------------
-            //Flagging clipped samples:
-            if (*clipCount >= 0) {
-                printf("The timestamps of clipped samples are ");
+    (amplitude -> phaseA) = (RMS -> phaseA) * sqrt(2);
+    (amplitude -> phaseB) = (RMS -> phaseB) * sqrt(2);
+    (amplitude -> phaseC) = (RMS -> phaseC) * sqrt(2);
 
-                for (int j = 0; j < *clipCount; j++) {
-                    
-                    if (j > 0 && j < *clipCount - 1) {printf(", ");
-                    } else if (j == *clipCount - 1) {printf(", and ");}
+    (peakToPeak -> phaseA) = (max -> phaseA) - (min -> phaseA);
+    (peakToPeak -> phaseB) = (max -> phaseB) - (min -> phaseB);
+    (peakToPeak -> phaseC) = (max -> phaseC) - (min -> phaseC);
 
-                    printf("%.1lfms", 1e+3* clipTimestamp[j]);
+    //Tolerance compliance check: ('Y': RMS within 10% tolerance.. 'N' : not)
+    double baseRMS = 230.0;
 
-                }
-                printf(".\n");
-            }
-        }
+    double tolerancePercent = fabs((RMS -> phaseA) - baseRMS);
+    if (tolerancePercent <= 1e-1) {compliance -> phaseA = 'Y';} else {compliance -> phaseA = 'N';}
 
+    tolerancePercent = fabs((RMS -> phaseB) - baseRMS);
+    if (tolerancePercent <= 1e-1) {compliance -> phaseB = 'Y';} else {compliance -> phaseA = 'N';}
+
+    tolerancePercent = fabs((RMS -> phaseC) - baseRMS);
+    if (tolerancePercent <= 1e-1) {compliance -> phaseC = 'Y';} else {compliance -> phaseA = 'N';}
     
+    return;
 }

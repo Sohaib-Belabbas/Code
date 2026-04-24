@@ -12,6 +12,13 @@ typedef struct {
     double phaseC;
 } Phases;
 
+typedef struct { //'Y': RMS within tolerance.. 'N' : not.
+    char phaseA;
+    char phaseB;
+    char phaseC;
+} Tolerance;
+
+
 void calculateMetrics(WaveformSample *samplePtr, int nSamples,
                     Phases *sum, Phases *sumSquare,
                     Phases *max, Phases *min,

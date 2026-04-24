@@ -34,11 +34,12 @@ int main() {
     int nSamples = 1000;                           
     int coloumns = 8;
     char fileName[] = "power_quality_log.csv";
-    
+    char outputFileName[] = "power_quality_log_Output.txt";
 
 //-----------------------------------------------------------------------
     Phases sum = {0}, sumSquare = {0}, max = {0}, min = {0};
     Phases RMS = {0}, DC_offset = {0}, amplitude = {0}, peakToPeak = {0};
+    Tolerance compliance = {'N', 'N', 'N'};
 
     int clipCount = -1;
     double clipTimestamp[nPhases * peakPerPhase] = {0};

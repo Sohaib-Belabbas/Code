@@ -14,6 +14,14 @@ double thd; //Total Harmonic Distortion percentage (%).
 } WaveformSample;
 
 WaveformSample *readFile(char fileName[], int *nSamples);
-int writeOutput();
+
+
+void writeOutput(char fileName[], 
+                    Phases RMS, Phases DC_offset,
+                    Phases amplitude, Phases peakToPeak,
+                    int clipCount, double clipTimestamp);
+
+
+
 
 #endif 

@@ -84,7 +84,41 @@ WaveformSample *readFile(char fileName[], int *nSamples) {
     }
 }
 
-int writeOutput(char fileName[], ) {
+void writeOutput(char outputFileName[], 
+                    Phases RMS, Phases DC_offset,
+                    Phases amplitude, Phases peakToPeak,
+                    int clipCount, double clipTimestamp[nPhases * peakPerPhase],
+                    Tolerance compliance) {
 
+    //Creating a new text file:
+    FILE *output = fopen(outputFileName, "w");
+    
+    //Writing the output:
+    //--------------------
+    fprintf(output, "The RMS voltage of ") if 
+
+    //--------------------
+    fprintf(output, "The RMS voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(RMS.phaseA), (RMS.phaseB), (RMS.phaseC));
+    fprintf(output, "The DC offsets for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(DC_offset.phaseA), (DC_offset.phaseB), (DC_offset.phaseC));
+    fprintf(output, "The amplitude for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(amplitude.phaseA), (amplitude.phaseB), (amplitude.phaseC));
+    fprintf(output, "The peak-to-peak voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(peakToPeak.phaseA), (peakToPeak.phaseB), (peakToPeak.phaseC));
+    fprintf(output, "There was %d clipped samples.\n", clipCount+1);
+    
+    //Flagging clipped samples:
+    if (clipCount >= 0) {
+        fprintf(output, "The timestamps of clipped samples are ");
+
+        for (int j = 0; j < clipCount; j++) {
+            
+            if (j > 0 && j < clipCount - 1) {printf(", ");
+            } else if (j == clipCount - 1) {printf(", and ");}
+
+            fprintf(output, "%.1lfms", 1e+3 * clipTimestamp[j]);
+
+        }
+        fprintf(output, ".\n");
+    }
+
+    fclose(output);
 
 }
