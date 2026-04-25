@@ -5,8 +5,6 @@
 #include <stdlib.h>
 #include <math.h> 
 
-
-
 void calculateMetrics(WaveformSample *samplePtr, int nSamples,
                         Phases *sum, Phases *sumSquare,
                         Phases *max, Phases *min,
@@ -15,14 +13,14 @@ void calculateMetrics(WaveformSample *samplePtr, int nSamples,
                         int *clipCount, double *clipTimestamp,
                         Tolerance *compliance) {
 
-    double interval = 0.2e-3;                               //0.2 ms interval = 5000 samples per second.
-    double maxVoltage = 324.999;
+                            
+double maxVoltage = 324.999;
 
 //-------------------------------------------------------------------------------------------------
-//Looping through the 1000 samples
+//Looping through the samples:
     for (int i = 0; i < nSamples; i++) {
         WaveformSample *currentSample = (samplePtr + i);
-
+        
         (sum -> phaseA) += (currentSample -> voltagePhaseA);
         (sumSquare -> phaseA) += (currentSample -> voltagePhaseA)*(currentSample -> voltagePhaseA);
 
@@ -69,14 +67,14 @@ void calculateMetrics(WaveformSample *samplePtr, int nSamples,
 
         //Counting voltages over the limit 324.9V:
 
-
+        
         if (fabs(currentSample -> voltagePhaseA) >= maxVoltage ||
             fabs(currentSample -> voltagePhaseB) >= maxVoltage ||
             fabs(currentSample -> voltagePhaseC) >= maxVoltage){
 
-            *clipCount++;
+            (*clipCount)++;
 
-            clipTimestamp[*clipCount] = (currentSample -> timestamp);
+            clipTimestamp[(*clipCount)] = (currentSample -> timestamp);
             
         }
 
@@ -84,7 +82,7 @@ void calculateMetrics(WaveformSample *samplePtr, int nSamples,
 
 //-------------------------------------------------------------------------------------------------
     //Calculating the metrics:
-
+    
     (RMS -> phaseA) = sqrt((sumSquare -> phaseA) / nSamples); //Square root of the mean of the square of v(t)
     (RMS -> phaseB) = sqrt((sumSquare -> phaseB) / nSamples);
     (RMS -> phaseC) = sqrt((sumSquare -> phaseC) / nSamples);
@@ -101,17 +99,15 @@ void calculateMetrics(WaveformSample *samplePtr, int nSamples,
     (peakToPeak -> phaseB) = (max -> phaseB) - (min -> phaseB);
     (peakToPeak -> phaseC) = (max -> phaseC) - (min -> phaseC);
 
-    //Tolerance compliance check: ('Y': RMS within 10% tolerance.. 'N' : not)
-    double baseRMS = 230.0;
+    //Tolerance compliance check: ('Y': RMS within +-10% tolerance.. 'N' : not)
+    double minRMS = 207.0;
+    double maxRMS = 253.0;
 
-    double tolerancePercent = fabs((RMS -> phaseA) - baseRMS);
-    if (tolerancePercent <= 1e-1) {compliance -> phaseA = 'Y';} else {compliance -> phaseA = 'N';}
+    if ((RMS -> phaseA) <= maxRMS && (RMS -> phaseA) >= minRMS) {compliance -> phaseA = 'Y';} //Default value of compliance is 'N'
 
-    tolerancePercent = fabs((RMS -> phaseB) - baseRMS);
-    if (tolerancePercent <= 1e-1) {compliance -> phaseB = 'Y';} else {compliance -> phaseA = 'N';}
+    if ((RMS -> phaseB) <= maxRMS && (RMS -> phaseB) >= minRMS) {compliance -> phaseB = 'Y';}
 
-    tolerancePercent = fabs((RMS -> phaseC) - baseRMS);
-    if (tolerancePercent <= 1e-1) {compliance -> phaseC = 'Y';} else {compliance -> phaseA = 'N';}
+    if ((RMS -> phaseC) <= maxRMS && (RMS -> phaseC) >= minRMS) {compliance -> phaseC = 'Y';}
     
     return;
 }

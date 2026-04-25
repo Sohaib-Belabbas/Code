@@ -10,11 +10,6 @@
     //compute key power quality metrics,
     //and report any anomalies.
 
-    
-//Headers:
-#include "io.h"
-#include "waveform.h"
-
 
 //Standard libraries:
 #include <stdio.h> //Standard input/output library.
@@ -25,31 +20,44 @@
 #include <math.h> //Library for mathematical functions.
                         
 
+//Headers:
+#include "io.h"
+#include "waveform.h"
+
+
 //Definitions:
 
 
-//------------------------------Main function:---------------------------------------------
+//------------------------------Main function:---------------------------------------------------------------------------------------------------
 int main() {
     //Local variables:
-    int nSamples = 1000;                           
-    int coloumns = 8;
+    int nSamples = 1000;
     char fileName[] = "power_quality_log.csv";
     char outputFileName[] = "power_quality_log_Output.txt";
 
-//-----------------------------------------------------------------------
+    WaveformSample *samples = readFile(fileName, &nSamples);
+//-------------------------------------------------------------------------------------------------------------------------------------
+    if ((samples != NULL) && (nSamples > 0)) {
+
     Phases sum = {0}, sumSquare = {0}, max = {0}, min = {0};
     Phases RMS = {0}, DC_offset = {0}, amplitude = {0}, peakToPeak = {0};
     Tolerance compliance = {'N', 'N', 'N'};
 
     int clipCount = -1;
     double clipTimestamp[nPhases * peakPerPhase] = {0};
+    
+    calculateMetrics(samples, nSamples, &sum, &sumSquare, &max, &min, &RMS, &DC_offset, &amplitude, &peakToPeak, &clipCount, clipTimestamp, &compliance);
+    printf("done");
+    writeOutput(outputFileName, RMS, DC_offset, amplitude, peakToPeak, clipCount, clipTimestamp, compliance);
+    
+    free(samples);
 
-//-----------------------------------------------------------------------
-
+    }else {return 1;}
+//-------------------------------------------------------------------------------------------------------------------------------------
 
     return 0;
 }
-//----------------------------------------------------------------------------------------
+//-----------------------------------------------------------------------------------------------------------------------------------------------
 
 
 //The following commits are prior to the earliest real git commit

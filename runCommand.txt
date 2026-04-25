@@ -1,0 +1,1 @@
+gcc -g -Wall -I. main.c waveform.c io.c -o code

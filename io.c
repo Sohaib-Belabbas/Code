@@ -12,7 +12,7 @@
 //Allocate memory for an array of samples:
 WaveformSample *allocateMemory (int nSamples){ 
     
-    if ((nSamples > 0) && (nSamples <= 100000)) {               //Check for valid number.
+    if ((nSamples > 0) && (nSamples <= 1e+5)) {               //Check for valid number.
          WaveformSample *samples = malloc(nSamples * sizeof(WaveformSample));
         
         return samples; //Return pointer to allocated memory.
@@ -79,7 +79,7 @@ WaveformSample *readFile(char fileName[], int *nSamples) {
         }
 
     } else {
-        printf("Error allocating memory for %d lines.\n", nSamples);
+        printf("Error allocating memory for %d lines.\n", *nSamples);
         return NULL;
     }
 }
@@ -87,17 +87,27 @@ WaveformSample *readFile(char fileName[], int *nSamples) {
 void writeOutput(char outputFileName[], 
                     Phases RMS, Phases DC_offset,
                     Phases amplitude, Phases peakToPeak,
-                    int clipCount, double clipTimestamp[nPhases * peakPerPhase],
+                    int clipCount, double *clipTimestamp,
                     Tolerance compliance) {
 
     //Creating a new text file:
     FILE *output = fopen(outputFileName, "w");
     
     //Writing the output:
-    //--------------------
-    fprintf(output, "The RMS voltage of ") if 
+    //------------------------------------------------------------
+    fprintf(output, "The RMS voltage of phase A is ");
+    if (compliance.phaseA == 'N') {fprintf(output, "NOT ");}
+    fprintf(output, "within the (EN 50160) compliant range!\n");
 
-    //--------------------
+    fprintf(output, "The RMS voltage of phase B is ");
+    if (compliance.phaseB == 'N') {fprintf(output, "NOT ");}
+    fprintf(output, "within the (EN 50160) compliant range!\n");
+
+    fprintf(output, "The RMS voltage of phase C is ");
+    if (compliance.phaseC == 'N') {fprintf(output, "NOT ");}
+    fprintf(output, "within the (EN 50160) compliant range!\n");
+    //------------------------------------------------------------
+    fprintf(output, "Results:\n");
     fprintf(output, "The RMS voltages for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(RMS.phaseA), (RMS.phaseB), (RMS.phaseC));
     fprintf(output, "The DC offsets for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(DC_offset.phaseA), (DC_offset.phaseB), (DC_offset.phaseC));
     fprintf(output, "The amplitude for phases A, B, and C are %.3lf, %.3lf, and %.3lf respectively.\n",(amplitude.phaseA), (amplitude.phaseB), (amplitude.phaseC));
@@ -109,9 +119,8 @@ void writeOutput(char outputFileName[],
         fprintf(output, "The timestamps of clipped samples are ");
 
         for (int j = 0; j < clipCount; j++) {
-            
-            if (j > 0 && j < clipCount - 1) {printf(", ");
-            } else if (j == clipCount - 1) {printf(", and ");}
+            if (j > 0 && j < clipCount - 1) {fprintf(output, ", ");
+            } else if (j == clipCount - 1) {fprintf(output, ", and ");}
 
             fprintf(output, "%.1lfms", 1e+3 * clipTimestamp[j]);
 
