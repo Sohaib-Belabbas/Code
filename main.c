@@ -23,7 +23,7 @@
 //Headers:
 #include "io.h"
 #include "waveform.h"
-
+#include "input.h"
 
 //Definitions:
 
@@ -31,9 +31,11 @@
 //------------------------------Main function:---------------------------------------------------------------------------------------------------
 int main() {
     //Local variables:
-    int nSamples = 1000;
-    char fileName[] = "power_quality_log.csv";
-    char outputFileName[] = "power_quality_log_Output.txt";
+    
+    Inputs inputs = getInput();
+    int nSamples = inputs.nSamples;
+    char fileName[256] = inputs.fileDir;
+    char outputFileName[256] = inputs.outputDir;
 
     WaveformSample *samples = readFile(fileName, &nSamples);
 //-------------------------------------------------------------------------------------------------------------------------------------
@@ -47,7 +49,7 @@ int main() {
     double clipTimestamp[nPhases * peakPerPhase] = {0};
     
     calculateMetrics(samples, nSamples, &sum, &sumSquare, &max, &min, &RMS, &DC_offset, &amplitude, &peakToPeak, &clipCount, clipTimestamp, &compliance);
-    printf("done");
+
     writeOutput(outputFileName, RMS, DC_offset, amplitude, peakToPeak, clipCount, clipTimestamp, compliance);
     
     free(samples);
