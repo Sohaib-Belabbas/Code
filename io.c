@@ -12,7 +12,7 @@
 //Allocate memory for an array of samples:
 WaveformSample *allocateMemory (int nSamples){ 
     
-    if ((nSamples > 0) && (nSamples <= 1e+5)) {               //Check for valid number.
+    if ((nSamples > 0) && (nSamples <= 100000)) {               //Check for valid number.
          WaveformSample *samples = malloc(nSamples * sizeof(WaveformSample));
         
         return samples; //Return pointer to allocated memory.

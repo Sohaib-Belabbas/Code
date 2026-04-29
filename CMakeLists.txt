@@ -5,7 +5,9 @@ set(CMAKE_C_STANDARD 99)
 
 add_executable(PowerQualityWaveformAnalyser
         main.c
+        input.c
         waveform.c
         io.c
+        input.h
         waveform.h
         io.h)

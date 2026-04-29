@@ -18,12 +18,12 @@
 #include <time.h> //Library for handling date and time.
 #include <ctype.h> //Library for character handling.
 #include <math.h> //Library for mathematical functions.
-                        
+#include <conio.h> //Character reading library for windows.                        
 
 //Headers:
 #include "io.h"
 #include "waveform.h"
-
+#include "input.h"
 
 //Definitions:
 
@@ -31,14 +31,16 @@
 //------------------------------Main function:---------------------------------------------------------------------------------------------------
 int main() {
     //Local variables:
-    int nSamples = 1000;
-    char fileName[] = "power_quality_log.csv";
-    char outputFileName[] = "power_quality_log_Output.txt";
+    
+    Inputs inputs = getInput();
 
-    WaveformSample *samples = readFile(fileName, &nSamples);
-//-------------------------------------------------------------------------------------------------------------------------------------
-    if ((samples != NULL) && (nSamples > 0)) {
+    strcat(inputs.fileDir, ".csv"); //Add the file extension
+    strcat(inputs.outputDir, ".txt");
 
+    WaveformSample *samples = readFile(inputs.fileDir, &inputs.nSamples);
+    //-------------------------------------------------------------------------------------------------------------------------------------
+    if ((samples != NULL) && (inputs.nSamples > 0)) {
+    
     Phases sum = {0}, sumSquare = {0}, max = {0}, min = {0};
     Phases RMS = {0}, DC_offset = {0}, amplitude = {0}, peakToPeak = {0};
     Tolerance compliance = {'N', 'N', 'N'};
@@ -46,14 +48,14 @@ int main() {
     int clipCount = -1;
     double clipTimestamp[nPhases * peakPerPhase] = {0};
     
-    calculateMetrics(samples, nSamples, &sum, &sumSquare, &max, &min, &RMS, &DC_offset, &amplitude, &peakToPeak, &clipCount, clipTimestamp, &compliance);
-    printf("done");
-    writeOutput(outputFileName, RMS, DC_offset, amplitude, peakToPeak, clipCount, clipTimestamp, compliance);
+    calculateMetrics(samples, inputs.nSamples, &sum, &sumSquare, &max, &min, &RMS, &DC_offset, &amplitude, &peakToPeak, &clipCount, clipTimestamp, &compliance);
+
+    writeOutput(inputs.outputDir, RMS, DC_offset, amplitude, peakToPeak, clipCount, clipTimestamp, compliance);
     
     free(samples);
 
     }else {return 1;}
-//-------------------------------------------------------------------------------------------------------------------------------------
+    //-------------------------------------------------------------------------------------------------------------------------------------
 
     return 0;
 }
