@@ -24,6 +24,7 @@
 #include "io.h"
 #include "waveform.h"
 #include "input.h"
+#include "input.h"
 
 //Definitions:
 
