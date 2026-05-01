@@ -93,10 +93,9 @@ Inputs getInput() {
             else if (keyPress == '1' || keyPress == KEY_END) {nSamples = 1000; break;}
             else if (keyPress == '2' || keyPress == KEY_DOWN) {printf("Enter the number of samples: ");
                 if (scanf("%d", &nSamples) == 1) {  // (if the user input indeed is an integer)
-                    if (nSamples>0 && nSamples<=100000){
-                        if (nSamples > 100000) {nSamples = 100000;} else if (nSamples <= 0) {nSamples = 1;}
-                        printf("\n"); break;
-                    }
+                    if (nSamples>0 && nSamples<=100000){printf("\n"); break;
+                    } else if (nSamples > 100000) {nSamples = 100000; printf("\n"); break;
+                    } else if (nSamples <= 0) {printf("test");nSamples = 1; printf("\n"); break;} //CLAMP the nSamples
                 }
             } 
             else {continue;}                           //Retry
