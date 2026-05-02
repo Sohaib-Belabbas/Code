@@ -21,10 +21,10 @@ WaveformSample *allocateMemory (int nSamples){
 
 WaveformSample *readFile(char fileName[], int *nSamples) {
     WaveformSample *samplePtr = allocateMemory(*nSamples);
-
+    
     if (samplePtr != NULL) {
         FILE *file = fopen(fileName, "r");                      //Read the CSV file to extract data.
-
+        
         if (file != NULL) {
             char line[256];                                     //Maximum of 256 character per line
             fgets(line, sizeof(line), file);                    //Go through the header.
@@ -32,9 +32,9 @@ WaveformSample *readFile(char fileName[], int *nSamples) {
             //Populating the allocated memory:
             int i = 0;
 
-            while (fgets(line, sizeof(line), file) != NULL) {   //Iterate through the file's lines.
+            while ((fgets(line, sizeof(line), file) != NULL) && i < *nSamples) {   //Iterate through the file's lines or the desired number of samples.
                 WaveformSample *currentSample = (samplePtr + i);
-
+                
                 //Setting the coloumns to their correct values:
                 char *token = strtok(line,",\n");               //Read from the start and stop before reaching a comma or a new line.
                 currentSample -> timestamp = atof(token);       //Convert from string to double.
@@ -60,14 +60,16 @@ WaveformSample *readFile(char fileName[], int *nSamples) {
 
                 token = strtok(NULL,",\n");
                 currentSample -> thd = atof(token);
+
                 
                 i++;
+                
             }
             printf("%d lines have been successfully read\n", i);
-
+            
             *nSamples = i;
 
-            fclose(file);                                          //Save and close the file..
+            fclose(file);                                       //Save and close the file..
             return samplePtr;
 
         } else {

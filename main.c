@@ -24,7 +24,6 @@
 #include "io.h"
 #include "waveform.h"
 #include "input.h"
-#include "input.h"
 
 //Definitions:
 
@@ -37,11 +36,12 @@ int main() {
 
     strcat(inputs.fileDir, ".csv"); //Add the file extension
     strcat(inputs.outputDir, ".txt");
-
+    
     WaveformSample *samples = readFile(inputs.fileDir, &inputs.nSamples);
+    
     //-------------------------------------------------------------------------------------------------------------------------------------
     if ((samples != NULL) && (inputs.nSamples > 0)) {
-    
+        
     Phases sum = {0}, sumSquare = {0}, max = {0}, min = {0};
     Phases RMS = {0}, DC_offset = {0}, amplitude = {0}, peakToPeak = {0};
     Tolerance compliance = {'N', 'N', 'N'};
@@ -50,7 +50,7 @@ int main() {
     double clipTimestamp[nPhases * peakPerPhase] = {0};
     
     calculateMetrics(samples, inputs.nSamples, &sum, &sumSquare, &max, &min, &RMS, &DC_offset, &amplitude, &peakToPeak, &clipCount, clipTimestamp, &compliance);
-
+     
     writeOutput(inputs.outputDir, RMS, DC_offset, amplitude, peakToPeak, clipCount, clipTimestamp, compliance);
     
     free(samples);
